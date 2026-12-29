@@ -2,7 +2,7 @@
 
 (() => {
   const { stockLength, offsetMaxLength, damperBodyLength, dampers, diffusers, isDamper, isAirOutlet, isCatalogItem, materials, defaultMaterial, ductNames, ductType, itemName, itemUnit, elbowAngles, levelLabels, sideLabels, format, positiveInteger,
-    hasOutletDimensions, hasTwoEnds, branchGeometry, branchWidening, longSide, parseDimensions, plateThickness, insulationText, specText,
+    hasOutletDimensions, hasTwoEnds, branchGeometry, branchWidening, longSide, parseDimensions, plateThickness, defaultRubberThickness, insulationText, specText,
     crossSectionText, outletSectionText, diffuserFaceText, offsetDetails, twoEndDetails, splitRun, orderPieces, orderQuantity, quantityText, compareItems, orderItems, missingDetails } = orderCalculations;
   const storageKey = 'hanguk-duct-order-v1';
   const plateNoteKey = `${storageKey}-show-plate-notes`;
@@ -15,7 +15,7 @@
   const officeDeliveryAddress = '경기도 고양시 일산동구 장대길 160-50 한국닥트';
   const draftFields = ['type', 'width', 'height', 'neck', 'diffuserNominal', 'diffuserModel', 'length', 'cutLength', 'radius', 'rise', 'offsetLength', 'includeInlet', 'inlet', 'repeat',
     'outletWidth', 'outletHeight', 'reducerLength', 'level', 'side',
-    'material', 'grilleMaterial', 'diffuserMaterial', 'insulation', 'voltage', 'phase', 'reinforcement', 'reinforcementSize', 'customReinforcement', 'memo'];
+    'material', 'grilleMaterial', 'diffuserMaterial', 'insulation', 'rubberThickness', 'voltage', 'phase', 'reinforcement', 'reinforcementSize', 'customReinforcement', 'memo'];
   const fields = Object.fromEntries(draftFields.map(name => [name, form.elements.namedItem(name)]));
   const spiral = mountSpiralEntry();
   const partGroups = {
@@ -26,7 +26,9 @@
     outlet: { button: byId('choose-outlet'), picker: byId('outlet-part-picker'), type: 'grille' }
   };
   const choiceDefaults = { material: defaultMaterial('straight'), grilleMaterial: defaultMaterial('grille'),
-    diffuserMaterial: defaultMaterial('roundDiffuser'), insulation: 'none', reinforcement: 'no', level: 'center', side: 'center' };
+    diffuserMaterial: defaultMaterial('roundDiffuser'), insulation: 'none', rubberThickness: String(defaultRubberThickness),
+    reinforcement: 'no', level: 'center', side: 'center' };
+  fields.rubberThickness.defaultValue = choiceDefaults.rubberThickness;
   const outletMaterialField = type => diffusers[type] ? 'diffuserMaterial' : 'grilleMaterial';
   const supportsReinforcement = type => type === 'straight' || Boolean(elbowAngles[type]);
   const isMotorDamper = ({ type, model }) => ['mvd', 'mfd'].includes(type === 'spiral' ? spiralCatalog.get(model)?.damper : type);
@@ -79,6 +81,7 @@
     if (byId('damper-power').disabled) draft.voltage = draft.phase = '';
     if (byId('grille-material-options').disabled) draft.grilleMaterial = choiceDefaults.grilleMaterial;
     if (byId('diffuser-material-options').disabled) draft.diffuserMaterial = choiceDefaults.diffuserMaterial;
+    if (fields.rubberThickness.disabled) draft.rubberThickness = choiceDefaults.rubberThickness;
     if (!diffusers[draft.type]) {
       draft.diffuserNominal = '';
       draft.diffuserModel = '';
@@ -144,6 +147,7 @@
     if (!saved) return Boolean(hasWork(order));
     const values = saved.order.draft;
     const draft = Object.fromEntries(draftFields.map(name => [name, values[name] || choiceDefaults[name] || '']));
+    draft.rubberThickness = values.rubberThickness ?? choiceDefaults.rubberThickness;
     if (wasManualDiffuser(values)) draft.diffuserNominal = 'legacy';
     draft.editingId = values.editingId ?? null;
     if (values.spiral) {
@@ -313,7 +317,9 @@
     }
     const insulation = fields.insulation.value || choiceDefaults.insulation;
     const material = isCatalogItem(geometry.type) ? geometry.material : fields.material.value;
-    return { material: material || choiceDefaults.material, insulation };
+    const conditions = { material: material || choiceDefaults.material, insulation };
+    if (insulation === 'rubber') conditions.rubberThickness = fields.rubberThickness.valueAsNumber;
+    return conditions;
   }
 
   function wasManualDiffuser(values) {
@@ -551,6 +557,12 @@
     const section = round ? (validGeometry(geometry) ? geometry : null)
       : size && (!twoEnds || hasOutletDimensions(geometry)) ? { ...size, ...geometry } : null;
     const conditions = readConditions(geometry);
+    const usesRubber = conditions.insulation === 'rubber';
+    const thickness = fields.rubberThickness;
+    byId('rubber-thickness-options').hidden = thickness.disabled = !usesRubber;
+    thickness.required = usesRubber;
+    const invalidThickness = usesRubber && thickness.value && !(thickness.valueAsNumber > 0);
+    thickness.setCustomValidity(invalidThickness ? '고무발포 두께는 0보다 크게 입력하세요.' : '');
     const allowReinforcement = supportsReinforcement(geometry.type);
     const useReinforcement = allowReinforcement && fields.reinforcement.value === 'yes';
     const customReinforcement = useReinforcement && fields.reinforcementSize.value === 'custom';

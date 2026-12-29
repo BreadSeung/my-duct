@@ -296,10 +296,13 @@
                 <legend>보온재를 사용하나요?</legend>
                 <div class="choices">
                   <label><input type="radio" name="insulation" value="none" checked><span>미사용</span></label>
-                  <label><input type="radio" name="insulation" value="rubber"><span>고무발포 13T</span></label>
+                  <label><input type="radio" name="insulation" value="rubber"><span>고무발포</span></label>
                   <label><input type="radio" name="insulation" value="artilon"><span>아티론</span></label>
                 </div>
               </fieldset>
+              <div id="rubber-thickness-options" class="conditional" hidden>
+                <label>고무발포 두께 (T)<input name="rubberThickness" type="number" min="0" step="any" inputmode="decimal" disabled></label>
+              </div>
             </div>
 
             <div class="form-section">

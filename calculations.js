@@ -5,6 +5,7 @@ const orderCalculations = (() => {
   const offsetMaxLength = 1430;
   const branchLength = 200;
   const branchWidening = 100;
+  const defaultRubberThickness = 13;
   const thickThreshold = 750;
   const materials = {
     galvanized: { label: '아연도금강판', thinLimit: 450 },
@@ -97,8 +98,8 @@ const orderCalculations = (() => {
     return pieces;
   }
 
-  function insulationText({ insulation, artilon }) {
-    if (insulation === 'rubber') return '고무발포 13T';
+  function insulationText({ insulation, artilon, rubberThickness }) {
+    if (insulation === 'rubber') return `고무발포 ${rubberThickness ?? defaultRubberThickness}T`;
     if (insulation === 'artilon') return artilon ? `아티론 ${artilon}T` : '아티론';
     return '미사용';
   }
@@ -183,6 +184,7 @@ const orderCalculations = (() => {
     const items = new Map();
     for (const run of runs) {
       const { width, height, insulation, artilon, voltage, phase, reinforcementWidth, memo } = run;
+      const rubberThickness = run.rubberThickness ?? defaultRubberThickness;
       const type = ductType(run);
       const material = isAirOutlet(type) ? run.material ?? defaultMaterial(type) : run.material;
       for (const piece of orderPieces(run)) {
@@ -190,7 +192,9 @@ const orderCalculations = (() => {
         const shape = isCatalogItem(type) ? [run.model, piece.params ?? run.params, run.spiralThickness]
           : [width, height, productionLength, run.radius, run.rise, run.inlet, run.equalEndStraights, run.outletWidth,
             run.outletHeight, run.level, run.side, run.neck, run.diffuserModel, run.neckDimensions];
-        const key = JSON.stringify([type, ...shape, material, insulation, artilon, voltage, phase, reinforcementWidth, memo]);
+        const keyFields = [type, ...shape, material, insulation, artilon, voltage, phase, reinforcementWidth, memo];
+        if (insulation === 'rubber' && rubberThickness !== defaultRubberThickness) keyFields.push(rubberThickness);
+        const key = JSON.stringify(keyFields);
         const item = items.get(key);
         if (item) item.quantity += piece.quantity;
         else items.set(key, { ...run, type, ...piece, material, plate: plateThickness(material, run) });
@@ -207,6 +211,6 @@ const orderCalculations = (() => {
   }
 
   return { stockLength, offsetMaxLength, damperBodyLength, dampers, diffusers, isDamper, isAirOutlet, isCatalogItem, materials, defaultMaterial, ductNames, ductType, itemName, itemUnit, elbowAngles, levelLabels, sideLabels,
-    format, diameterText, positiveInteger, hasOutletDimensions, hasTwoEnds, branchGeometry, branchWidening, longSide, parseDimensions, plateThickness, splitRun,
+    format, diameterText, positiveInteger, hasOutletDimensions, hasTwoEnds, branchGeometry, branchWidening, longSide, parseDimensions, plateThickness, defaultRubberThickness, splitRun,
     insulationText, specText, crossSectionText, outletSectionText, diffuserFaceText, offsetDetails, twoEndDetails, orderPieces, orderQuantity, quantityText, compareItems, orderItems, missingDetails };
 })();
