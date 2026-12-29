@@ -64,10 +64,12 @@ function drawFittingDiagram(canvas, geometry, size, includeInlet) {
     drawDamperBody(context, type);
     context.restore();
     label(inletSection, 122, 113);
-    line([[128, 116], [128, 143]]);
-    line([[256, 101], [256, 143]]);
-    dimension(128, 140, 256, 140);
-    label(value('L', geometry.length), 192, 129);
+    if (geometry.length !== undefined) {
+      line([[128, 116], [128, 143]]);
+      line([[256, 101], [256, 143]]);
+      dimension(128, 140, 256, 140);
+      label(value('L', geometry.length), 192, 129);
+    }
     return;
   }
 
@@ -438,7 +440,7 @@ function drawPartThumbnail(canvas, type, round = false) {
 }
 
 function drawDamperBody(ctx, type, round = false) {
-  const fire = type === 'fd' || type === 'mfd';
+  const fire = type === 'fd' || type === 'mfd' || type === 'fvd';
   const motor = type === 'mvd' || type === 'mfd';
   ctx.strokeStyle = '#294a3e';
   ctx.lineWidth = 2.6;
@@ -505,7 +507,7 @@ function drawDamperBody(ctx, type, round = false) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('M', 176, 68);
-  } else if (!fire) {
+  } else if (type === 'vd' || type === 'fvd') {
     ctx.beginPath();
     ctx.moveTo(146, 69);
     ctx.lineTo(160, 69);

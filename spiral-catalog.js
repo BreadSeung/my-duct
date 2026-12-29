@@ -116,10 +116,10 @@ const spiralCatalog = (() => {
   // Removed models still describe items that already exist in saved orders and drafts.
   const orderModels = ['SP', 'EB45', 'EB90', 'CPM', 'CAPM', 'CAPMG', 'TO', 'CNT', 'CMT', 'RT', 'YB', 'YTB', 'SD', 'RD',
     'HG', 'UB', 'HGR', 'HGS'].map(id => models.get(id));
-  const { dampers, damperLength, diameterText } = orderCalculations;
+  const { dampers, damperBodyLength, diameterText } = orderCalculations;
   for (const [damper, code] of Object.entries(dampers)) {
     const item = model(code, `원형 ${code} 댐퍼`, 'damper', one,
-      { id: `damper-${damper}`, damper, fixedLength: damperLength });
+      { id: `damper-${damper}`, damper, fixedLength: damperBodyLength(damper) });
     models.set(item.id, item);
     orderModels.push(item);
   }

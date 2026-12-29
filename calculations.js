@@ -4,7 +4,6 @@ const orderCalculations = (() => {
   const stockLength = 1430;
   const offsetMaxLength = 1430;
   const branchLength = 200;
-  const damperLength = 250;
   const branchWidening = 150;
   const thickThreshold = 750;
   const materials = {
@@ -14,7 +13,8 @@ const orderCalculations = (() => {
     sts201: { label: 'STS 201', thinLimit: thickThreshold },
     sts304: { label: 'STS 304', thinLimit: thickThreshold },
   };
-  const dampers = { vd: 'V.D', mvd: 'M.V.D', fd: 'F.D', mfd: 'M.F.D' };
+  const dampers = { vd: 'V.D', mvd: 'M.V.D', fd: 'F.D', mfd: 'M.F.D', fvd: 'F.V.D' };
+  const damperBodyLength = type => type === 'fvd' ? undefined : 250;
   // D.S. Industry DR/DS/DSR and ND product dimension tables (p-6-1 and p-6-5).
   const neckByNominal = { 100: 95, 125: 120, 150: 145, 200: 195, 250: 245, 300: 295, 350: 345, 400: 395 };
   const panModels = (prefix, faces) => faces.flatMap(([face, sizes]) => sizes.map(nominal => ({
@@ -132,7 +132,7 @@ const orderCalculations = (() => {
       const face = diffusers[type].roundFace || item.width === item.height ? format(item.width) : section;
       return `D${face}-${diameter}`;
     }
-    if (isAirOutlet(type)) return section;
+    if (isAirOutlet(type) || type === 'fvd') return section;
     if (type === 'offset') return `${section} / ${offsetDetails(item)}`;
     if (hasTwoEnds(type)) return `${section} → ${outletSectionText(item)} / ${twoEndDetails(item)}`;
     if (elbowAngles[type]) return `${section} × R${format(radius)}`;
@@ -207,7 +207,7 @@ const orderCalculations = (() => {
     return missing;
   }
 
-  return { stockLength, offsetMaxLength, damperLength, dampers, diffusers, isDamper, isAirOutlet, isCatalogItem, materials, defaultMaterial, ductNames, ductType, itemName, itemUnit, elbowAngles, levelLabels, sideLabels,
+  return { stockLength, offsetMaxLength, damperBodyLength, dampers, diffusers, isDamper, isAirOutlet, isCatalogItem, materials, defaultMaterial, ductNames, ductType, itemName, itemUnit, elbowAngles, levelLabels, sideLabels,
     format, diameterText, positiveInteger, hasOutletDimensions, hasTwoEnds, branchGeometry, longSide, parseDimensions, plateThickness, splitRun,
     insulationText, specText, crossSectionText, outletSectionText, diffuserFaceText, offsetDetails, twoEndDetails, orderPieces, orderQuantity, quantityText, compareItems, orderItems, missingDetails };
 })();

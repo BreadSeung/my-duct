@@ -568,10 +568,12 @@ function drawSpiralDiagram(canvas, model, params) {
     drawDamperBody(context, model.damper, true);
     context.restore();
     label(diameter('d1', 'Ø'), 75, 84);
-    outline([[132, 109], [267, 109]]);
-    outline([[132, 105], [132, 113]]);
-    outline([[267, 105], [267, 113]]);
-    label(size('L ', model.fixedLength), 200, 128);
+    if (model.fixedLength) {
+      outline([[132, 109], [267, 109]]);
+      outline([[132, 105], [132, 113]]);
+      outline([[267, 105], [267, 113]]);
+      label(size('L ', model.fixedLength), 200, 128);
+    }
     return;
   }
 

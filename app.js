@@ -1,7 +1,7 @@
 'use strict';
 
 (() => {
-  const { stockLength, offsetMaxLength, damperLength, dampers, diffusers, isDamper, isAirOutlet, isCatalogItem, materials, defaultMaterial, ductNames, ductType, itemName, itemUnit, elbowAngles, levelLabels, sideLabels, format, positiveInteger,
+  const { stockLength, offsetMaxLength, damperBodyLength, dampers, diffusers, isDamper, isAirOutlet, isCatalogItem, materials, defaultMaterial, ductNames, ductType, itemName, itemUnit, elbowAngles, levelLabels, sideLabels, format, positiveInteger,
     hasOutletDimensions, hasTwoEnds, branchGeometry, longSide, parseDimensions, plateThickness, insulationText, specText,
     crossSectionText, outletSectionText, diffuserFaceText, offsetDetails, twoEndDetails, splitRun, orderPieces, orderQuantity, quantityText, compareItems, orderItems, missingDetails } = orderCalculations;
   const storageKey = 'hanguk-duct-order-v1';
@@ -379,7 +379,7 @@
       outletHeight: Number(fields.outletHeight.value), level: fields.level.value || choiceDefaults.level,
       side: fields.side.value || choiceDefaults.side };
     if (type === 'branch') return branchGeometry(size);
-    if (isDamper(type)) return { type, length: damperLength };
+    if (isDamper(type)) return { type, length: damperBodyLength(type) };
     if (diffusers[type]) {
       const model = selectedDiffuserModel();
       return model ? { type, neck: model.neck, diffuserNominal: model.nominal, diffuserModel: model.code }
@@ -400,7 +400,7 @@
     if (type === 'reducer') return hasOutletDimensions(geometry) && positiveInteger(length)
       && Object.hasOwn(levelLabels, level) && Object.hasOwn(sideLabels, side);
     if (type === 'branch') return hasOutletDimensions(geometry);
-    if (isDamper(type)) return length === damperLength;
+    if (isDamper(type)) return length === damperBodyLength(type);
     if (diffusers[type]) return positiveInteger(geometry.neck);
     if (isAirOutlet(type)) return true;
     return positiveInteger(length) && (cutLength === undefined || positiveInteger(cutLength));
@@ -458,8 +458,9 @@
     byId('reducer-side-options').disabled = !reducer;
     byId('branch-fields').hidden = !branch;
     byId('branch-outlet').textContent = branch && hasOutletDimensions(geometry) ? outletSectionText(geometry) : '—';
-    byId('damper-length').hidden = !damper;
-    byId('damper-length-value').textContent = `${format(damperLength)} mm`;
+    const fixedDamperLength = damper ? geometry.length : undefined;
+    byId('damper-length').hidden = fixedDamperLength === undefined;
+    byId('damper-length-value').textContent = fixedDamperLength === undefined ? '' : `${format(fixedDamperLength)} mm`;
     const power = byId('damper-power');
     power.hidden = power.disabled = !isMotorDamper(geometry);
     byId('rect-material-section').hidden = round || airOutlet;
@@ -524,7 +525,8 @@
         '본관 접속부는 장변에 150 mm를 더합니다. 가로와 세로가 같으면 가로를 늘립니다.'],
     };
     const [description, caption] = descriptions[type] ?? [`${ductNames[type]} 치수 그림`,
-      damper ? `몸체 길이 L은 ${format(damperLength)} mm입니다.`
+      fixedDamperLength !== undefined ? `몸체 길이 L은 ${format(fixedDamperLength)} mm입니다.`
+        : damper ? '접속부의 가로·세로를 입력하세요.'
         : diffuser ? '호칭 지름을 선택하면 Face(D)와 목 지름(A)이 표시됩니다.' : '목 안쪽의 가로·세로를 입력하세요.'];
     const outlet = branch ? '본관 접속' : '출구';
     const endMeasurements = twoEnds ? [[`${outlet} 가로`, geometry.outletWidth], [`${outlet} 세로`, geometry.outletHeight]] : [];
