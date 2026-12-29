@@ -102,7 +102,7 @@ const orderPdf = (() => {
     return new Promise((resolve, reject) => {
       canvas.toBlob(blob => {
         if (blob?.type === 'image/jpeg') resolve(blob);
-        else reject(new Error('PDF 페이지 이미지 생성 실패'));
+        else reject(new Error('발주서 페이지 이미지 생성 실패'));
       }, 'image/jpeg', 0.89);
     });
   }
@@ -145,12 +145,12 @@ const orderPdf = (() => {
     return new Blob(parts, { type: 'application/pdf' });
   }
 
-  async function create(sheet) {
+  async function createImages(sheet) {
     const canvas = document.createElement('canvas');
     canvas.width = pageWidth * scale;
     canvas.height = pageHeight * scale;
     const ctx = canvas.getContext('2d', { alpha: false });
-    if (!ctx) throw new Error('PDF용 캔버스를 사용할 수 없습니다.');
+    if (!ctx) throw new Error('발주서 이미지용 캔버스를 사용할 수 없습니다.');
     ctx.scale(scale, scale);
     ctx.textBaseline = 'top';
 
@@ -221,11 +221,14 @@ const orderPdf = (() => {
     ctx.fillText(total, pageWidth - margin, top + 15);
     ctx.textAlign = 'left';
     await finishPage();
-    const result = pdfBlob(images, canvas.width, canvas.height);
     canvas.width = 0;
     canvas.height = 0;
-    return result;
+    return images;
   }
 
-  return { create };
+  async function create(sheet) {
+    return pdfBlob(await createImages(sheet), pageWidth * scale, pageHeight * scale);
+  }
+
+  return { create, createImages };
 })();

@@ -9,6 +9,7 @@
   const byId = id => document.getElementById(id);
   const form = byId('entry-form');
   const info = byId('order-info');
+  const jpgButton = byId('jpg');
   const plateNoteToggle = byId('show-plate-notes');
   const infoLabels = { site: '현장명', supplier: '수신처', orderDate: '발주일', deliveryDate: '납품일', contact: '담당 / 연락처', address: '납품 장소' };
   const officeDeliveryAddress = '경기도 고양시 일산동구 장대길 160-50 한국닥트';
@@ -50,6 +51,7 @@
   let state = loadState();
   let editingId = null;
   let items = [];
+  let generatingJpg = false;
   let legacyDiffuserType;
   const mobilePdf = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
     || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent))
@@ -807,6 +809,7 @@
     table.replaceChildren(buildTable());
     byId('print').disabled = !items.length;
     byId('csv').disabled = !items.length;
+    jpgButton.disabled = generatingJpg || !items.length;
     renderRuns();
   }
 
@@ -827,6 +830,11 @@
     return sheet;
   }
 
+  function orderFileName() {
+    const suffix = (state.meta.site || state.meta.orderDate || today()).replace(/[<>:"/\\|?*]/g, '_');
+    return `한국닥트 발주서 - ${suffix}`;
+  }
+
   function exportCsv() {
     const rows = [['한국닥트 발주서'], ...Object.entries(infoLabels).map(([key, label]) => [label, state.meta[key] || ''])];
     if (items.some(item => missingDetails(item).length)) rows.push(['문서 상태', '확인용 · 사양 미확정']);
@@ -841,8 +849,7 @@
       if (/^[\s]*[=+\-@]/.test(value) || /^[\t\r\n]/.test(value)) value = `'${value}`;
       return `"${value.replaceAll('"', '""')}"`;
     }).join(',')).join('\r\n');
-    const suffix = (state.meta.site || state.meta.orderDate || today()).replace(/[<>:"/\\|?*]/g, '_');
-    downloadFile(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }), `한국닥트 발주서 - ${suffix}.csv`);
+    downloadFile(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }), `${orderFileName()}.csv`);
   }
 
   function exportHistory() {
@@ -1051,8 +1058,8 @@
     printButton.disabled = true;
     status.textContent = 'PDF를 만드는 중입니다.';
     try {
-      const suffix = (state.meta.site || state.meta.orderDate || today()).replace(/[<>:"/\\|?*]/g, '_');
-      showPdfFile(await orderPdf.create(sheet), `한국닥트 발주서 - ${suffix}.pdf`);
+      const filename = `${orderFileName()}.pdf`;
+      showPdfFile(await orderPdf.create(sheet), filename);
       status.textContent = '';
     } catch (error) {
       status.textContent = 'PDF를 만들 수 없습니다. 다시 시도해 주세요.';
@@ -1060,6 +1067,46 @@
       printButton.disabled = !items.length;
     }
   });
+
+  jpgButton.addEventListener('click', async () => {
+    if (generatingJpg || !items.length) return;
+    const status = byId('pdf-status');
+    generatingJpg = jpgButton.disabled = true;
+    status.textContent = 'JPG를 만드는 중입니다.';
+    try {
+      const filename = orderFileName();
+      const pages = await orderPdf.createImages(preparePrint());
+      showJpgFiles(pages, filename);
+      status.textContent = '';
+    } catch {
+      status.textContent = 'JPG를 만들 수 없습니다. 다시 시도해 주세요.';
+    } finally {
+      generatingJpg = false;
+      jpgButton.disabled = !items.length;
+    }
+  });
+
+  function showJpgFiles(pages, filename) {
+    const dialog = byId('jpg-dialog');
+    const list = byId('jpg-pages');
+    const multiple = pages.length > 1;
+    const links = pages.map((page, index) => {
+      const number = index + 1;
+      const link = el('a', multiple ? `${number}페이지 저장` : '파일 저장', 'button primary');
+      link.href = URL.createObjectURL(page);
+      link.download = multiple ? `${filename} - ${number}.jpg` : `${filename}.jpg`;
+      link.autofocus = index === 0;
+      return link;
+    });
+    list.replaceChildren(...links);
+    dialog.addEventListener('close', () => {
+      list.replaceChildren();
+      setTimeout(() => {
+        for (const link of links) URL.revokeObjectURL(link.href);
+      }, 30000);
+    }, { once: true });
+    dialog.showModal();
+  }
 
   function showPdfFile(blob, filename) {
     const dialog = byId('pdf-dialog');

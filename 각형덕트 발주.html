@@ -32,6 +32,7 @@
           <button id="new-order" type="button" class="button secondary">새 발주</button>
           <button id="close-order" type="button" class="button secondary">작업 닫기</button>
           <button id="csv" type="button" class="button secondary" disabled>CSV 저장</button>
+          <button id="jpg" type="button" class="button secondary" disabled>JPG 저장</button>
           <button id="print" type="button" class="button primary" disabled>발주서 인쇄 · PDF</button>
         </div>
         <p id="pdf-status" class="pdf-status" role="status"></p>
@@ -418,6 +419,15 @@
         <a id="open-pdf" class="button secondary" target="_blank" rel="noopener">PDF 열기</a>
         <button id="share-pdf" class="button secondary" type="button" hidden>공유</button>
         <a id="download-pdf" class="button primary" autofocus download>파일 저장</a>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="jpg-dialog" class="order-dialog" aria-labelledby="jpg-dialog-title">
+    <form method="dialog">
+      <h2 id="jpg-dialog-title">발주서 JPG</h2>
+      <div id="jpg-pages" class="jpg-pages"></div>
+      <div class="actions">
+        <button class="button secondary" value="close">닫기</button>
       </div>
     </form>
   </dialog>
