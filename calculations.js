@@ -4,7 +4,7 @@ const orderCalculations = (() => {
   const stockLength = 1430;
   const offsetMaxLength = 1430;
   const branchLength = 200;
-  const branchWidening = 150;
+  const branchWidening = 100;
   const thickThreshold = 750;
   const materials = {
     galvanized: { label: '아연도금강판', thinLimit: 450 },
@@ -66,9 +66,7 @@ const orderCalculations = (() => {
   function branchGeometry(dimensions) {
     if (!dimensions) return { type: 'branch', length: branchLength };
     const { width, height } = dimensions;
-    const widenWidth = width >= height;
-    return { type: 'branch', length: branchLength, outletWidth: width + (widenWidth ? branchWidening : 0),
-      outletHeight: height + (widenWidth ? 0 : branchWidening) };
+    return { type: 'branch', length: branchLength, outletWidth: width + branchWidening, outletHeight: height };
   }
 
   function parseDimensions(text) {
@@ -209,6 +207,6 @@ const orderCalculations = (() => {
   }
 
   return { stockLength, offsetMaxLength, damperBodyLength, dampers, diffusers, isDamper, isAirOutlet, isCatalogItem, materials, defaultMaterial, ductNames, ductType, itemName, itemUnit, elbowAngles, levelLabels, sideLabels,
-    format, diameterText, positiveInteger, hasOutletDimensions, hasTwoEnds, branchGeometry, longSide, parseDimensions, plateThickness, splitRun,
+    format, diameterText, positiveInteger, hasOutletDimensions, hasTwoEnds, branchGeometry, branchWidening, longSide, parseDimensions, plateThickness, splitRun,
     insulationText, specText, crossSectionText, outletSectionText, diffuserFaceText, offsetDetails, twoEndDetails, orderPieces, orderQuantity, quantityText, compareItems, orderItems, missingDetails };
 })();

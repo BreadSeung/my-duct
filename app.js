@@ -2,7 +2,7 @@
 
 (() => {
   const { stockLength, offsetMaxLength, damperBodyLength, dampers, diffusers, isDamper, isAirOutlet, isCatalogItem, materials, defaultMaterial, ductNames, ductType, itemName, itemUnit, elbowAngles, levelLabels, sideLabels, format, positiveInteger,
-    hasOutletDimensions, hasTwoEnds, branchGeometry, longSide, parseDimensions, plateThickness, insulationText, specText,
+    hasOutletDimensions, hasTwoEnds, branchGeometry, branchWidening, longSide, parseDimensions, plateThickness, insulationText, specText,
     crossSectionText, outletSectionText, diffuserFaceText, offsetDetails, twoEndDetails, splitRun, orderPieces, orderQuantity, quantityText, compareItems, orderItems, missingDetails } = orderCalculations;
   const storageKey = 'hanguk-duct-order-v1';
   const plateNoteKey = `${storageKey}-show-plate-notes`;
@@ -524,7 +524,7 @@
       reducer: ['레두샤 측면과 평면. 입구 A × B, 출구 C × D, 길이 L과 선택한 정렬을 표시합니다.',
         '편심 방향은 입구에서 출구를 바라보는 기준입니다.'],
       branch: ['본관 옆면에 붙는 짧은 분기구. 분기측 A × B, 본관 접속 C × D, 길이 L을 표시합니다.',
-        '본관 접속부는 장변에 150 mm를 더합니다. 가로와 세로가 같으면 가로를 늘립니다.'],
+        `본관 접속부는 분기측 가로에 ${format(branchWidening)} mm를 더하고 세로는 같은 값으로 계산합니다.`],
     };
     const [description, caption] = descriptions[type] ?? [`${ductNames[type]} 치수 그림`,
       fixedDamperLength !== undefined ? `몸체 길이 L은 ${format(fixedDamperLength)} mm입니다.`
