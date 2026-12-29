@@ -201,7 +201,6 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 .table-spec { white-space: nowrap; }
 .spiral-spec { white-space: normal; overflow-wrap: anywhere; }
 .table-item-name { color: var(--muted); font-size: 11px; margin-bottom: 2px; }
-.second-section { display: inline-block; padding-left: 4px; }
 .items-table td .table-fitting-details, .print-table td .table-fitting-details { color: #283f36; font-weight: 600; }
 .order-offset-diagram canvas { display: block; width: min(100%, 340px); height: auto; margin-inline: auto; }
 .table-quantity { white-space: nowrap; }
@@ -351,7 +350,6 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
   .print-table td, .print-table th { border: .5pt solid #aebbb1; padding: 2.5mm 1.7mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
   .print-table th { background: #e8f0e9; }
   .print-table .table-spec, .print-table .table-quantity { white-space: normal; }
-  .print-table .second-section { display: block; padding-left: 0; }
   .print-table th:nth-child(1) { width: 10mm; }
   .print-table th:nth-child(2) { width: 25mm; }
   .print-table td:nth-child(2) { word-break: keep-all; }

@@ -723,10 +723,11 @@
       if (!print) specCell.append(el('div', itemName(item), 'table-item-name'));
       const twoEnds = hasTwoEnds(item.type);
       const specificationClass = isCatalogItem(item.type) ? 'table-spec spiral-spec' : 'table-spec';
-      specCell.append(el('strong', twoEnds || item.type === 'offset' ? crossSectionText(item) : specText(item), specificationClass));
       if (twoEnds) {
-        specCell.append(el('strong', ` → ${outletSectionText(item)}`, 'table-spec second-section'),
+        specCell.append(el('strong', `${crossSectionText(item)} → ${outletSectionText(item)}`, specificationClass),
           el('small', twoEndDetails(item), 'table-fitting-details'));
+      } else {
+        specCell.append(el('strong', item.type === 'offset' ? crossSectionText(item) : specText(item), specificationClass));
       }
       if (item.type === 'offset') specCell.append(el('small', offsetDetails(item), 'table-fitting-details'));
       if (isCatalogItem(item.type)) {
