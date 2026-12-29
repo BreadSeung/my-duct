@@ -222,7 +222,7 @@ const spiralCatalog = (() => {
       return code ? [code] : [];
     }
     const length = model.elbowLength?.[item.params.d1];
-    const entries = [model.code];
+    const entries = model.id === 'SP' ? [] : [model.code];
     if (length) entries.push(`L${format(length)}${model.checkCombination ? ' (Ød1 기준)' : ''}`);
     if (item.params.flange) entries.push(flangeOptions[item.params.flange]);
     if (model.hardware) entries.push(model.hardware);
