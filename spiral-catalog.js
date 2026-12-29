@@ -210,7 +210,6 @@ const spiralCatalog = (() => {
       const symbol = { length: 'L', width: 'W', height: 'H', height2: 'H2=', l1: 'l1 ', l2: 'l2 ' }[field.key] || field.key;
       return `${symbol}${format(value)}`;
     });
-    if (model.fixedLength) parts.push(`L${format(model.fixedLength)}`);
     return parts.join(' × ');
   }
 

@@ -672,7 +672,8 @@
     const material = item.type === 'flex' ? spiralCatalog.get(item.model).materialLabel
       : item.material !== defaultMaterial(item.type) ? materials[item.material]?.label : '';
     if (material) notes.push({ text: material });
-    if (plateNoteToggle.checked && !isAirOutlet(item.type) && item.type !== 'flex') {
+    const damper = isDamper(item.type === 'spiral' ? spiralCatalog.get(item.model)?.damper : item.type);
+    if (plateNoteToggle.checked && !damper && !isAirOutlet(item.type) && item.type !== 'flex') {
       notes.push({ text: item.plate === null ? '판두께 제품 표준' : `판두께 ${item.plate}T` });
     }
     const power = motorPowerText(item);
