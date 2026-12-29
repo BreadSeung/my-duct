@@ -117,6 +117,46 @@ function drawFittingDiagram(canvas, geometry, size, includeInlet) {
     return;
   }
 
+  if (type === 'transition') {
+    context.beginPath();
+    context.moveTo(112, 111);
+    context.lineTo(237, 111);
+    context.lineTo(281, 91);
+    context.lineTo(152, 91);
+    context.closePath();
+    paintDuct('#c4d8cb');
+
+    context.beginPath();
+    context.moveTo(123, 106);
+    context.lineTo(160, 87);
+    context.lineTo(176, 52);
+    context.lineTo(237, 52);
+    context.lineTo(269, 89);
+    context.lineTo(231, 106);
+    context.closePath();
+    paintDuct();
+    line([[231, 106], [237, 52]], '#466e5f');
+
+    context.beginPath();
+    context.moveTo(174, 31);
+    context.lineTo(174, 55);
+    context.ellipse(206, 55, 32, 9, 0, Math.PI, 0, true);
+    context.lineTo(238, 31);
+    context.closePath();
+    paintDuct('#c4d8cb');
+    context.beginPath();
+    context.ellipse(206, 31, 32, 9, 0, 0, Math.PI * 2);
+    paintDuct('#adcabc');
+
+    line([[101, 31], [166, 31]]);
+    line([[101, 111], [108, 111]]);
+    dimension(101, 31, 101, 111);
+    label(value('L', geometry.length), 90, 73, 'right');
+    label(value('Ø', geometry.outletDiameter), 206, 13);
+    label(inletSection, 199, 137);
+    return;
+  }
+
   if (type === 'straight') {
     context.beginPath();
     context.rect(92, 47, 216, 61);
@@ -417,6 +457,7 @@ function drawPartThumbnail(canvas, type, round = false) {
       straight: [[7, 7], [53, 7], [53, 22], [7, 22]],
       reducer: [[24, 3], [34, 9], [34, 19], [24, 25]],
       branch: [[7, 5], [53, 5], [53, 16], [38, 16], [36, 23], [24, 23], [22, 16], [7, 16]],
+      transition: [[13, 23], [13, 20], [17, 20], [24, 12], [24, 5], [36, 5], [36, 12], [43, 20], [47, 20], [47, 23]],
       spiral: [[7, 8], [53, 8], [53, 21], [7, 21]],
       spiralTakeoff: [[9, 23], [17, 18], [17, 5], [43, 5], [43, 18], [51, 23]],
     };

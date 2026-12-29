@@ -14,7 +14,7 @@
   const infoLabels = { site: '현장명', supplier: '수신처', orderDate: '발주일', deliveryDate: '납품일', contact: '담당 / 연락처', address: '납품 장소' };
   const officeDeliveryAddress = '경기도 고양시 일산동구 장대길 160-50 한국닥트';
   const draftFields = ['type', 'width', 'height', 'neck', 'diffuserNominal', 'diffuserModel', 'length', 'cutLength', 'radius', 'rise', 'offsetLength', 'includeInlet', 'inlet', 'repeat',
-    'outletWidth', 'outletHeight', 'reducerLength', 'level', 'side',
+    'outletWidth', 'outletHeight', 'reducerLength', 'outletDiameter', 'transitionLength', 'level', 'side',
     'material', 'grilleMaterial', 'diffuserMaterial', 'insulation', 'rubberThickness', 'voltage', 'phase', 'reinforcement', 'reinforcementSize', 'customReinforcement', 'memo'];
   const fields = Object.fromEntries(draftFields.map(name => [name, form.elements.namedItem(name)]));
   const spiral = mountSpiralEntry();
@@ -81,6 +81,7 @@
     if (byId('damper-power').disabled) draft.voltage = draft.phase = '';
     if (byId('grille-material-options').disabled) draft.grilleMaterial = choiceDefaults.grilleMaterial;
     if (byId('diffuser-material-options').disabled) draft.diffuserMaterial = choiceDefaults.diffuserMaterial;
+    if (draft.type !== 'transition') draft.outletDiameter = draft.transitionLength = '';
     if (fields.rubberThickness.disabled) draft.rubberThickness = choiceDefaults.rubberThickness;
     if (!diffusers[draft.type]) {
       draft.diffuserNominal = '';
@@ -387,6 +388,8 @@
       outletHeight: Number(fields.outletHeight.value), level: fields.level.value || choiceDefaults.level,
       side: fields.side.value || choiceDefaults.side };
     if (type === 'branch') return branchGeometry(size);
+    if (type === 'transition') return { type, length: fields.transitionLength.valueAsNumber,
+      outletDiameter: fields.outletDiameter.valueAsNumber || undefined };
     if (isDamper(type)) return { type, length: damperBodyLength };
     if (diffusers[type]) {
       const model = selectedDiffuserModel();
@@ -408,6 +411,7 @@
     if (type === 'reducer') return hasOutletDimensions(geometry) && positiveInteger(length)
       && Object.hasOwn(levelLabels, level) && Object.hasOwn(sideLabels, side);
     if (type === 'branch') return hasOutletDimensions(geometry);
+    if (type === 'transition') return positiveInteger(length) && positiveInteger(geometry.outletDiameter);
     if (isDamper(type)) return length === damperBodyLength;
     if (diffusers[type]) return positiveInteger(geometry.neck);
     if (isAirOutlet(type)) return true;
@@ -426,6 +430,7 @@
     const catalogStock = round && spiralCatalog.isStock(geometry.model);
     const offset = type === 'offset';
     const reducer = type === 'reducer';
+    const transition = type === 'transition';
     const branch = type === 'branch';
     const damper = isDamper(type);
     const airOutlet = isAirOutlet(type);
@@ -444,13 +449,14 @@
     const choice = fields.includeInlet.value;
     const useInlet = offset && choice === 'yes';
     for (const [name, visible] of [['width', showSection], ['height', showSection && !diffuser?.roundFace], ['neck', Boolean(manualDiffuser)], ['length', straight], ['cutLength', straight], ['radius', Boolean(elbowAngles[type])], ['rise', offset],
-      ['offsetLength', offset], ['inlet', useInlet], ['outletWidth', reducer], ['outletHeight', reducer], ['reducerLength', reducer]]) {
+      ['offsetLength', offset], ['inlet', useInlet], ['outletWidth', reducer], ['outletHeight', reducer], ['reducerLength', reducer],
+      ['outletDiameter', transition], ['transitionLength', transition]]) {
       fields[name].closest('label').hidden = !visible;
       fields[name].disabled = !visible;
       fields[name].required = visible && name !== 'cutLength';
     }
-    const widthLabel = diffuser?.roundFace ? '전면 지름 Ø' : diffuser ? '전면 가로' : outletNeck ? '목 가로' : '가로';
-    const heightLabel = diffuser ? '전면 세로' : outletNeck ? '목 세로' : '세로';
+    const widthLabel = diffuser?.roundFace ? '전면 지름 Ø' : diffuser ? '전면 가로' : outletNeck ? '목 가로' : transition ? '각형 가로' : '가로';
+    const heightLabel = diffuser ? '전면 세로' : outletNeck ? '목 세로' : transition ? '각형 세로' : '세로';
     byId('width-label').textContent = widthLabel;
     byId('height-label').textContent = heightLabel;
     const cTooLong = useInlet && geometry.length > 0 && geometry.inlet >= geometry.length / 2;
@@ -531,6 +537,8 @@
         '편심 방향은 입구에서 출구를 바라보는 기준입니다.'],
       branch: ['본관 옆면에 붙는 짧은 분기구. 분기측 A × B, 본관 접속 C × D, 길이 L을 표시합니다.',
         `본관 접속부는 분기측 가로에 ${format(branchWidening)} mm를 더하고 세로는 같은 값으로 계산합니다.`],
+      transition: ['트랜지션 TDF 치수 그림. 각형 단면, 원형 지름, 제작 길이 L을 표시합니다.',
+        '각형 접속부의 가로·세로와 원형 접속부의 지름, 양 끝 사이의 전체 길이 L을 입력하세요.'],
     };
     const [description, caption] = descriptions[type] ?? [`${ductNames[type]} 치수 그림`,
       fixedDamperLength !== undefined ? `몸체 길이 L은 ${format(fixedDamperLength)} mm입니다.`
@@ -541,7 +549,8 @@
     const face = diffuser?.roundFace ? [['Face(D) 전면 지름', size.width]]
       : [[diffuser ? 'Face(D) 가로' : widthLabel, size.width], [diffuser ? 'Face(D) 세로' : heightLabel, size.height]];
     const values = measurementDescription([...face, ['실제 목 지름(A)', geometry.neck], ['R', geometry.radius],
-      ['H', geometry.rise], ['L', geometry.length], ['C', useInlet ? geometry.inlet : null], ['분할 기준', geometry.cutLength], ...endMeasurements]);
+      ['H', geometry.rise], ['원형 지름', geometry.outletDiameter], ['L', geometry.length],
+      ['C', useInlet ? geometry.inlet : null], ['분할 기준', geometry.cutLength], ...endMeasurements]);
     diagram.setAttribute('aria-label', values ? `${description}. ${values}` : description);
     byId('fitting-caption').textContent = caption;
   }
@@ -577,7 +586,7 @@
     fields.memo.placeholder = allowReinforcement ? '예: 보강 위치, 설치 지시사항' : '예: 현장 요청사항';
 
     const plate = plateThickness(conditions.material, section);
-    const sideLabel = twoEnds ? '양쪽 최대 장변' : '장변';
+    const sideLabel = geometry.type === 'transition' ? '최대 단면 치수' : twoEnds ? '양쪽 최대 장변' : '장변';
     byId('long-side').textContent = section && !round ? `${sideLabel} ${format(longSide(section))} mm` : `${sideLabel} —`;
     byId('plate').textContent = plate ? `판두께 ${plate}T` : '판두께 —';
     renderPreview(size, geometry);
@@ -597,6 +606,7 @@
         elbow45: elbowHint,
         offset: '가로 × 세로, H, L을 입력하고 C 적용 여부를 선택하세요.',
         reducer: '입구·출구 치수와 길이 L을 입력하고 높이·폭 정렬을 선택하세요.',
+        transition: '각형 가로·세로, 원형 지름, 제작 길이 L을 입력하세요.',
         branch: '기준 단면의 가로와 세로를 입력하면 반대쪽 치수가 계산됩니다.',
         spiral: '제품 모델에서 지름과 치수를 선택하면 발주 규격이 표시됩니다.',
         oval: '호칭 지름과 깊이 D / 너비 W를 선택하세요.',
@@ -980,6 +990,7 @@
         spiral: isCatalogItem(type) ? run : undefined,
         offsetLength: type === 'offset' ? run.length : '', includeInlet: type === 'offset' ? (run.inlet === null ? 'no' : 'yes') : '',
         reducerLength: type === 'reducer' ? run.length : '',
+        transitionLength: type === 'transition' ? run.length : '',
         reinforcement: run.reinforcementWidth ? 'yes' : 'no',
         reinforcementSize: run.reinforcementWidth ? (preset ? run.reinforcementWidth : 'custom') : '',
         customReinforcement: preset ? '' : run.reinforcementWidth }, run.id);

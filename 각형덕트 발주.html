@@ -86,6 +86,7 @@
                     <label><input type="radio" name="type" value="offset"><span><canvas data-part="offset" width="120" height="56" aria-hidden="true"></canvas>고바이</span></label>
                     <label><input type="radio" name="type" value="reducer"><span><canvas data-part="reducer" width="120" height="56" aria-hidden="true"></canvas>레두샤</span></label>
                     <label><input type="radio" name="type" value="branch"><span><canvas data-part="branch" width="120" height="56" aria-hidden="true"></canvas>분기구</span></label>
+                    <label><input type="radio" name="type" value="transition"><span><canvas data-part="transition" width="120" height="56" aria-hidden="true"></canvas>트랜지션 (TDF)</span></label>
                   </div>
                 </fieldset>
                 <fieldset class="part-group">
@@ -182,6 +183,8 @@
               <div class="dimension-fields">
                 <label><span id="width-label">가로</span><input name="width" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 500" required></label>
                 <label><span id="height-label">세로</span><input name="height" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 300" required></label>
+                <label id="transition-diameter" hidden>원형 지름 Ø<input name="outletDiameter" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 400" disabled></label>
+                <label hidden>제작 길이 L<input name="transitionLength" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 300" disabled></label>
                 <label hidden>목 지름 Ø<input name="neck" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 150" disabled></label>
                 <label id="straight-length">전체 길이<input name="length" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 5000" required></label>
                 <label id="straight-cut-length"><span class="measurement-label">분할 기준 길이 <small>선택</small></span><input name="cutLength" type="number" min="1" step="1" inputmode="numeric" placeholder="비우면 1,430 mm"></label>

@@ -45,6 +45,7 @@ const orderCalculations = (() => {
   const defaultMaterial = type => isAirOutlet(type) && !diffusers[type] ? 'aluminum' : 'galvanized';
   const ductNames = {
     straight: '각형덕트', elbow: '90° 엘보', elbow45: '45° 엘보', offset: '고바이', reducer: '레두샤', branch: '분기구',
+    transition: '트랜지션 (TDF)',
     ...Object.fromEntries(Object.entries(dampers).map(([type, code]) => [type, `각형 ${code} 댐퍼`])),
     spiral: '스파이럴덕트', oval: '오발덕트', flex: '플렉시블 덕트', ...outlets
   };
@@ -62,7 +63,8 @@ const orderCalculations = (() => {
   const positiveInteger = value => Number.isSafeInteger(Number(value)) && Number(value) > 0;
   const hasTwoEnds = type => type === 'reducer' || type === 'branch';
   const hasOutletDimensions = ({ outletWidth, outletHeight }) => positiveInteger(outletWidth) && positiveInteger(outletHeight);
-  const longSide = ({ width, height, outletWidth = 0, outletHeight = 0 }) => Math.max(width, height, outletWidth, outletHeight);
+  const longSide = ({ width, height, outletWidth = 0, outletHeight = 0, outletDiameter = 0 }) =>
+    Math.max(width, height, outletWidth, outletHeight, outletDiameter);
 
   function branchGeometry(dimensions) {
     if (!dimensions) return { type: 'branch', length: branchLength };
@@ -133,6 +135,7 @@ const orderCalculations = (() => {
       return `D${face}-${diameter}`;
     }
     if (isAirOutlet(type)) return section;
+    if (type === 'transition') return `${section} → ${diameterText(item.outletDiameter)} / L${format(length)}`;
     if (type === 'offset') return `${section} / ${offsetDetails(item)}`;
     if (hasTwoEnds(type)) return `${section} → ${outletSectionText(item)} / ${twoEndDetails(item)}`;
     if (elbowAngles[type]) return `${section} × R${format(radius)}`;
@@ -177,6 +180,7 @@ const orderCalculations = (() => {
     }
     return a.width - b.width || (a.height ?? 0) - (b.height ?? 0) || (a.neck ?? 0) - (b.neck ?? 0)
       || (a.outletWidth ?? 0) - (b.outletWidth ?? 0) || (a.outletHeight ?? 0) - (b.outletHeight ?? 0)
+      || (a.outletDiameter ?? 0) - (b.outletDiameter ?? 0)
       || (b.length ?? 0) - (a.length ?? 0) || (a.radius ?? 0) - (b.radius ?? 0);
   }
 
@@ -192,6 +196,7 @@ const orderCalculations = (() => {
         const shape = isCatalogItem(type) ? [run.model, piece.params ?? run.params, run.spiralThickness]
           : [width, height, productionLength, run.radius, run.rise, run.inlet, run.equalEndStraights, run.outletWidth,
             run.outletHeight, run.level, run.side, run.neck, run.diffuserModel, run.neckDimensions];
+        if (type === 'transition') shape.push(run.outletDiameter);
         const keyFields = [type, ...shape, material, insulation, artilon, voltage, phase, reinforcementWidth, memo];
         if (insulation === 'rubber' && rubberThickness !== defaultRubberThickness) keyFields.push(rubberThickness);
         const key = JSON.stringify(keyFields);
