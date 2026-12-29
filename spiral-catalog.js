@@ -119,7 +119,7 @@ const spiralCatalog = (() => {
   const { dampers, damperBodyLength, diameterText } = orderCalculations;
   for (const [damper, code] of Object.entries(dampers)) {
     const item = model(code, `원형 ${code} 댐퍼`, 'damper', one,
-      { id: `damper-${damper}`, damper, fixedLength: damperBodyLength(damper) });
+      { id: `damper-${damper}`, damper, fixedLength: damperBodyLength });
     models.set(item.id, item);
     orderModels.push(item);
   }

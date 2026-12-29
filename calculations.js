@@ -14,7 +14,7 @@ const orderCalculations = (() => {
     sts304: { label: 'STS 304', thinLimit: thickThreshold },
   };
   const dampers = { vd: 'V.D', mvd: 'M.V.D', fd: 'F.D', mfd: 'M.F.D', fvd: 'F.V.D' };
-  const damperBodyLength = type => type === 'fvd' ? undefined : 250;
+  const damperBodyLength = 200;
   // D.S. Industry DR/DS/DSR and ND product dimension tables (p-6-1 and p-6-5).
   const neckByNominal = { 100: 95, 125: 120, 150: 145, 200: 195, 250: 245, 300: 295, 350: 345, 400: 395 };
   const panModels = (prefix, faces) => faces.flatMap(([face, sizes]) => sizes.map(nominal => ({
@@ -122,9 +122,10 @@ const orderCalculations = (() => {
 
   function specText(item) {
     if (isCatalogItem(item.type)) return spiralCatalog.spec(item, format);
+    const type = ductType(item);
+    if (isDamper(type)) return `${format(item.width)}X${format(item.height)}`;
     const { length, radius } = item;
     const section = crossSectionText(item);
-    const type = ductType(item);
     if (diffusers[type]) {
       const model = diffusers[type].models.find(model => model.code === item.diffuserModel);
       const diameter = diameterText(item.diffuserNominal ?? model?.nominal ?? item.neck);
@@ -132,7 +133,7 @@ const orderCalculations = (() => {
       const face = diffusers[type].roundFace || item.width === item.height ? format(item.width) : section;
       return `D${face}-${diameter}`;
     }
-    if (isAirOutlet(type) || type === 'fvd') return section;
+    if (isAirOutlet(type)) return section;
     if (type === 'offset') return `${section} / ${offsetDetails(item)}`;
     if (hasTwoEnds(type)) return `${section} → ${outletSectionText(item)} / ${twoEndDetails(item)}`;
     if (elbowAngles[type]) return `${section} × R${format(radius)}`;
@@ -187,7 +188,7 @@ const orderCalculations = (() => {
       const type = ductType(run);
       const material = isAirOutlet(type) ? run.material ?? defaultMaterial(type) : run.material;
       for (const piece of orderPieces(run)) {
-        const productionLength = piece.length ?? run.length;
+        const productionLength = isDamper(type) ? damperBodyLength : piece.length ?? run.length;
         const shape = isCatalogItem(type) ? [run.model, piece.params ?? run.params, run.spiralThickness]
           : [width, height, productionLength, run.radius, run.rise, run.inlet, run.equalEndStraights, run.outletWidth,
             run.outletHeight, run.level, run.side, run.neck, run.diffuserModel, run.neckDimensions];

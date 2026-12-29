@@ -381,7 +381,7 @@
       outletHeight: Number(fields.outletHeight.value), level: fields.level.value || choiceDefaults.level,
       side: fields.side.value || choiceDefaults.side };
     if (type === 'branch') return branchGeometry(size);
-    if (isDamper(type)) return { type, length: damperBodyLength(type) };
+    if (isDamper(type)) return { type, length: damperBodyLength };
     if (diffusers[type]) {
       const model = selectedDiffuserModel();
       return model ? { type, neck: model.neck, diffuserNominal: model.nominal, diffuserModel: model.code }
@@ -402,7 +402,7 @@
     if (type === 'reducer') return hasOutletDimensions(geometry) && positiveInteger(length)
       && Object.hasOwn(levelLabels, level) && Object.hasOwn(sideLabels, side);
     if (type === 'branch') return hasOutletDimensions(geometry);
-    if (isDamper(type)) return length === damperBodyLength(type);
+    if (isDamper(type)) return length === damperBodyLength;
     if (diffusers[type]) return positiveInteger(geometry.neck);
     if (isAirOutlet(type)) return true;
     return positiveInteger(length) && (cutLength === undefined || positiveInteger(cutLength));
